@@ -30,25 +30,6 @@ function parsePayload(raw) {
   return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
-// Buffer the response until its state and audit records have committed together.
-function bufferedResponse() {
-  const headers = new Map();
-  return {
-    statusCode: 200, body: undefined,
-    setHeader(name, value) { headers.set(name, value); },
-    writeHead(status, values = {}) {
-      this.statusCode = status;
-      for (const [name, value] of Object.entries(values)) headers.set(name, value);
-    },
-    end(body) { this.body = body; },
-    flush(res) {
-      for (const [name, value] of headers) res.setHeader(name, value);
-      res.statusCode = this.statusCode;
-      res.end(this.body);
-    },
-  };
-}
-
 export default async function production(req, res) {
   let conn;
   try {
@@ -102,20 +83,25 @@ export default async function production(req, res) {
         return rows[0];
       },
     };
-    const response = bufferedResponse();
+    // Pass the real response straight through to the static-file/streaming
+    // code in server.mjs (index.html, CSS/JS, byte-range media, etc.) —
+    // it needs a real writable stream, not a mock. The database commit
+    // below runs after the handler finishes, independent of whether a
+    // response was already streamed to the client.
     const handle = await createApplication(storage);
-    await handle(req, response);
+    await handle(req, res);
     documents['sessions.json'] = [...storage.sessions].filter(([, session]) => session.exp > now);
     documents['limits.json'] = buckets;
     await conn.query('UPDATE ehsan_state SET payload = ? WHERE id = 1', [JSON.stringify(documents)]);
     await conn.commit();
     schemaReady = true;
-    response.flush(res);
   } catch (error) {
     if (conn) await conn.rollback().catch(() => {});
     console.error('Admin backend request failed.', error.code || error.name || error);
-    res.writeHead(503, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
-    res.end(JSON.stringify({error: 'The admin service is temporarily unavailable. Please try again later.'}));
+    if (!res.headersSent) {
+      res.writeHead(503, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
+      res.end(JSON.stringify({error: 'The admin service is temporarily unavailable. Please try again later.'}));
+    }
   } finally {
     conn?.release();
   }
@@ -123,10 +109,11 @@ export default async function production(req, res) {
 
 // Self-host entry point: run one persistent Node process behind your
 // reverse proxy / cPanel Node.js App, instead of Vercel's per-request function.
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const server = http.createServer(production);
-  server.requestTimeout = 30000;
-  server.headersTimeout = 10000;
-  const port = Number(process.env.PORT || 4180);
-  server.listen(port, () => console.log('Ehsan TVET (MySQL): listening on port ' + port));
-}
+// Always listen (no "am I the main module" guard): cPanel's/Passenger's own
+// loader does not necessarily set process.argv[1] to this file, so a guard
+// here would silently never start the server under that integration.
+const server = http.createServer(production);
+server.requestTimeout = 30000;
+server.headersTimeout = 10000;
+const port = Number(process.env.PORT || 4180);
+server.listen(port, () => console.log('Ehsan TVET (MySQL): listening on port ' + port));
