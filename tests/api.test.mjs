@@ -23,7 +23,7 @@ const restricted=[
   ['GET','session'],['POST','logout'],['PATCH','me/password'],['GET','enquiries'],
   ['PATCH','enquiries/'+memberId],['POST','upload'],['PUT','content'],['GET','users'],
   ['POST','users'],['PATCH','users/'+memberId],['DELETE','users/'+memberId],['GET','audit'],
-  ['GET','meta-tracking'],['PUT','meta-tracking']
+  ['GET','meta-tracking'],['PUT','meta-tracking'],['GET','analytics']
 ];
 for(const [method,path] of restricted){
   assert.equal((await call('/api/'+path,method)).status,401,method+' '+path);
@@ -85,4 +85,22 @@ assert.equal((await call('/api/meta-tracking','PUT',{...tracking,enabled:false},
 assert.deepEqual(await (await call('/api/meta-pixel')).json(),{pixelId:''});
 assert.deepEqual(await (await call('/api/meta-tracking','GET',null,newCookie)).json(),{...tracking,enabled:false});
 assert.equal((await call('/api/logout','POST',{},newCookie)).status,200);assert.equal((await call('/api/enquiries','GET',null,newCookie)).status,401);
+});
+
+test('anonymous visitor analytics skips bots and signed-in staff',async()=>{
+const browser='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+const visit=(payload,ua=browser,cookie)=>fetch(base+'/api/visit',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':ua,...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(payload)});
+assert.equal((await visit({path:'/',ref:'www.Google.com',device:'mobile'})).status,204);
+assert.equal((await visit({path:'/'})).status,204);
+assert.equal((await visit({path:'/program/satu-fasa.html'})).status,204);
+assert.equal((await visit({path:'/'},'Googlebot/2.1 (+http://www.google.com/bot.html)')).status,204);
+assert.equal((await visit({path:'/<script>'})).status,204);
+const login=await call('/api/login','POST',{username:'admin',password:'test-only-password'});const cookie=login.headers.get('set-cookie').split(';')[0];
+assert.equal((await visit({path:'/'},browser,cookie)).status,204);
+const stats=await(await call('/api/analytics?days=7','GET',null,cookie)).json();
+assert.equal(stats.days,7);assert.equal(stats.series.length,7);
+assert.equal(stats.views,3);assert.equal(stats.visitors,1);assert.equal(stats.today.views,3);
+assert.deepEqual(stats.pages,[{key:'/',count:2},{key:'/program/satu-fasa',count:1}]);
+assert.deepEqual(stats.sources,[{key:'(direct)',count:2},{key:'google.com',count:1}]);
+assert.deepEqual(stats.devices,[{key:'desktop',count:2},{key:'mobile',count:1}]);
 });

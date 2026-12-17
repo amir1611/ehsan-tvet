@@ -102,3 +102,21 @@
 aside .brand-logo{background:#fcfaf7;border-radius:10px;padding:10px 12px;margin-bottom:14px}
 aside .brand-logo img{height:auto;width:100%}
 .img-preview[data-preview="site.brand.logo"]{object-fit:contain;background:#fff;padding:6px}
+
+/* Visitor analytics tab */
+.analytics-range{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.analytics-range button{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.analytics-range button.selected{background:#4a0a08;border-color:#4a0a08;color:white}
+.analytics-chart-card{margin-bottom:20px}
+.analytics-chart-card h3,.analytics-grid h3{margin:0 0 16px;font-size:15px}
+.analytics-chart{display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:1px solid var(--line)}
+.analytics-chart span{flex:1;min-width:2px;height:max(var(--h),2px);background:#cb8920;border-radius:3px 3px 0 0}
+.analytics-chart span:hover{background:#4a0a08}
+.analytics-axis{display:flex;justify-content:space-between;font-size:11px;color:#74685f;margin-top:6px}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
+.analytics-table td{padding:8px 0;border-bottom:1px solid var(--line)}
+.analytics-table td:last-child{text-align:right;font-weight:600;padding-left:12px}
+.analytics-empty{color:#74685f;font-size:13px}
+.analytics-device{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;margin-bottom:14px}
+.analytics-device i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,#cb8920 var(--w),#f1e8dc var(--w))}
+@media(max-width:900px){.analytics-grid{grid-template-columns:1fr}}

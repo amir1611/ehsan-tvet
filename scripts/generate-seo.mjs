@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const asset=name=>name?'/assets/'+encodeURIComponent(name):'/assets/favicon.svg';
 const org={'@type':'EducationalOrganization','@id':base+'/#institute',name:'Ehsan TVET Institute',url:base+'/',telephone:data.phone,email:data.email,address:data.address,sameAs:['https://www.instagram.com/ehsantvet/']};
 const schema=c=>({'@type':'Course','@id':`${base}/program/${c.id}#course`,name:c.title,description:c.description,courseCode:c.code,coursePrerequisites:c.requirements,educationalLevel:c.level,inLanguage:'ms-MY',url:`${base}/program/${c.id}`,provider:{'@id':org['@id']}});
-const metaScript='<script type="module" src="/meta-tracking.js"></script>';
+const metaScript='<script type="module" src="/meta-tracking.js"></script><script src="/visit.js" defer></script>';
 const ld=graph=>`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`;
 for(const c of data.courses)if(!/^[a-z0-9-]+$/.test(c.id))throw Error('Invalid public course ID');
 if(new Set(data.courses.map(c=>c.id)).size!==data.courses.length)throw Error('Duplicate programme ID');

@@ -3,7 +3,7 @@ import {promisify} from 'node:util';
 
 const derive = promisify(scrypt);
 export const USERNAME = /^[a-z0-9._@-]{3,60}$/;
-export const ROLES = Object.freeze({admin:['content','enquiries','users','audit','tracking'],editor:['content'],staff:['enquiries']});
+export const ROLES = Object.freeze({admin:['content','enquiries','users','audit','tracking','analytics'],editor:['content','analytics'],staff:['enquiries']});
 export const validRole = role => typeof role === 'string' && Object.hasOwn(ROLES,role);
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export function byteRange(header,size){

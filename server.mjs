@@ -40,6 +40,8 @@ content.site=conform(siteDefaults,content.site);
 const trackingFile = 'meta-tracking.json';
 const pixelIdPattern = /^[0-9]{5,25}$/;
 let metaTracking = await read(trackingFile, {enabled:false,pixelId:''});
+// Visitor analytics: daily totals only. No cookies and no IP addresses are stored; unique visitors use a hash with a salt that changes every day.
+let analytics = await read('analytics.json', {days:{},salt:null,seen:[]});
 let users=await read('users.json',null);
 if(!users&&storage){const bootstrap=JSON.parse(process.env.ADMIN_BOOTSTRAP||'null');if(!bootstrap||!USERNAME.test(bootstrap.username)||!bootstrap.salt?.match(/^[a-f0-9]{32}$/)||!bootstrap.hash?.match(/^[a-f0-9]{128}$/))throw Error('Admin bootstrap is missing');users=[{id:randomBytes(8).toString('hex'),name:'Admin',role:'admin',active:true,createdAt:new Date().toISOString(),lastLoginAt:null,username:bootstrap.username,salt:bootstrap.salt,hash:bootstrap.hash}];await save('users.json',users)}
 if(!users){const legacy=process.env.ADMIN_PASSWORD?null:await read('credentials.json',null);let creds=legacy;if(!creds){const password=process.env.ADMIN_PASSWORD||randomBytes(12).toString('base64url');creds=await hashPassword(password);if(!process.env.ADMIN_PASSWORD)console.log('Initial admin password:',password)}
@@ -70,6 +72,8 @@ const apiRoutes = new Map([
   ['/api/content', {GET:'public', PUT:'content'}],
   ['/api/meta-pixel', {GET:'public'}],
   ['/api/meta-tracking', {GET:'tracking', PUT:'tracking'}],
+  ['/api/visit', {POST:'public'}],
+  ['/api/analytics', {GET:'analytics'}],
   ['/api/login', {POST:'public'}],
   ['/api/enquiries', {POST:'public', GET:'enquiries'}],
   ['/api/enquiries/:id', {PATCH:'enquiries'}],
@@ -143,6 +147,41 @@ if(path==='/api/meta-tracking'){
     await audit(req,me,'meta_tracking_update','Meta Pixel',enabled?'Tracking enabled':'Tracking disabled');
   }
   return send(res,200,metaTracking);
+}
+if(path==='/api/visit'){
+  const done=()=>{res.writeHead(204,{'Cache-Control':'no-store'});res.end()};
+  const ua=String(req.headers['user-agent']||'');
+  // Skip bots, signed-in staff and anyone over the rate limit; the response is the same either way.
+  if(me||!ua||/bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|curl|wget|python|node-fetch/i.test(ua)||!limit('visit:'+clientIP(req),120))return done();
+  const b=await body(req,1000);
+  let page=typeof b?.path==='string'?b.path.slice(0,120).replace(/\.html$/,'').replace(/\/index$/,'/'):'';
+  if(page.length>1)page=page.replace(/\/+$/,'');
+  if(!/^\/[a-z0-9\-/]*$/i.test(page))return done();
+  let source=typeof b?.ref==='string'?b.ref.toLowerCase().replace(/^www\./,''):'';
+  if(!/^[a-z0-9.-]{1,100}$/.test(source)||source===String(req.headers.host||'').toLowerCase().replace(/^www\./,''))source='';
+  const device=['mobile','tablet','desktop'].includes(b?.device)?b.device:'desktop';
+  const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10); // Malaysia date
+  if(analytics.salt?.day!==day){analytics.salt={day,value:randomBytes(16).toString('hex')};analytics.seen=[]}
+  const visitor=createHash('sha256').update(analytics.salt.value+clientIP(req)+ua).digest('hex').slice(0,16);
+  const d=analytics.days[day]??={views:0,visitors:0,pages:{},sources:{},devices:{}};
+  const bump=(map,key,cap)=>{if(!(key in map)&&Object.keys(map).length>=cap)key='(other)';map[key]=(map[key]||0)+1};
+  d.views++;
+  if(!analytics.seen.includes(visitor)){d.visitors++;if(analytics.seen.length<50000)analytics.seen.push(visitor)}
+  bump(d.pages,page,200);bump(d.sources,source||'(direct)',100);bump(d.devices,device,3);
+  const oldest=new Date(Date.now()+8*3600000-400*86400000).toISOString().slice(0,10);
+  for(const key of Object.keys(analytics.days))if(key<oldest)delete analytics.days[key];
+  await save('analytics.json',analytics);
+  return done();
+}
+if(path==='/api/analytics'){
+  const range=[7,30,90].includes(Number(url.searchParams.get('days')))?Number(url.searchParams.get('days')):30;
+  const today=Date.now()+8*3600000,series=[],pages={},sources={},devices={};let views=0,visitors=0;
+  const add=(into,from)=>{for(const [k,v] of Object.entries(from||{}))into[k]=(into[k]||0)+v};
+  for(let i=range-1;i>=0;i--){const day=new Date(today-i*86400000).toISOString().slice(0,10),d=analytics.days[day];
+    series.push({day,views:d?.views||0,visitors:d?.visitors||0});views+=d?.views||0;visitors+=d?.visitors||0;
+    if(d){add(pages,d.pages);add(sources,d.sources);add(devices,d.devices)}}
+  const top=(map,n)=>Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([key,count])=>({key,count}));
+  return send(res,200,{days:range,views,visitors,today:series.at(-1),series,pages:top(pages,10),sources:top(sources,10),devices:top(devices,3)});
 }
 if(path==='/api/login'&&req.method==='POST'){
 if(!limit('login:'+clientIP(req),10))return send(res,429,{error:'Terlalu banyak percubaan. Cuba lagi dalam 15 minit.'});
