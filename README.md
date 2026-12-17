@@ -32,6 +32,14 @@ Primary burgundy: `#4a0a08`. Accent gold: `#cb8920`. Shared across landing page,
 - Unsaved-change warnings, validation, session protection, basic request rate limiting and same-origin write checks.
 - Uses supplied photos, video and course PDFs; the commercial quotation is not published.
 
+## Meta Pixel setup
+
+1. In Meta Events Manager, open the website data source and copy its Pixel ID.
+2. Sign in as an administrator, open **Meta Tracking**, paste the ID, enable the pixel and save.
+3. Open the public website through **Test Events** in Events Manager and accept ad measurement. Verify `PageView` on a public page, `Lead` after a successful enquiry and `WhatsAppClick` when the WhatsApp button opens.
+
+Visitors can change their choice using **Pilihan privasi**. Tracking is disabled until an administrator enables it and a visitor opts in. The enquiry form works independently of the visitor’s tracking choice. Event calls contain no enquiry form fields.
+
 ## Design and motion
 
 The landing page uses a mobile-first editorial layout in `public/design.css`, an arched hero image, staggered desktop cards, a mobile action bar, and native dialog bottom sheets. `public/motion.js` adds one-time viewport reveals, opening transitions, scroll progress, active navigation and FAQ transitions. Motion respects `prefers-reduced-motion`; animations finish when the tab is hidden. Content is visible without motion JavaScript.

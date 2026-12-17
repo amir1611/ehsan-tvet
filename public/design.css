@@ -48,7 +48,7 @@
 .tvet-site .course-grid{display:grid;grid-template-columns:1fr;gap:25px}
 .tvet-site .course-card{position:relative;border-radius:14px;background:#fff;overflow:hidden;border:1px solid #e5d9cc;animation:card-enter .55s var(--ease) both;animation-delay:calc(var(--card-index,0)*65ms);box-shadow:0 6px 20px #4a0a0805;display:flex;flex-direction:column}
 .course-number{position:absolute;right:15px;top:14px;z-index:1;background:#fcfaf7ed;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:12px;color:var(--burgundy)}
-.tvet-site .course-image{height:210px}.tvet-site .course-image img{height:220%;top:-67%;transition:transform .7s var(--ease)}.tvet-site .course-card:nth-child(2) .course-image img{top:-32%}
+.tvet-site .course-image{height:210px}.tvet-site .course-image img{height:100%;top:0;transition:transform .7s var(--ease)}
 .tvet-site .course-image>span{left:17px;top:19px;border-radius:50px;font-size:11px;padding:5px 12px}
 .tvet-site .course-body{padding:25px;display:flex;flex-direction:column;flex:1}.tvet-site .course-code{font-size:11px;letter-spacing:1px}.tvet-site .course-body h3{font-size:22px;line-height:1.4;font-weight:600;margin:14px 0;letter-spacing:-.6px}.tvet-site .course-body>p{font-size:15px;min-height:0;line-height:1.75;margin-bottom:10px}.tvet-site .course-meta{font-size:11px;gap:10px;margin-top:auto;padding:16px 0}.tvet-site .course-bottom{gap:12px}.tvet-site .course-bottom strong{font-size:17px}.tvet-site .course-bottom button{border-radius:30px;width:auto;height:44px;padding:10px 14px;background:#f2ece4;font-size:18px;display:flex;align-items:center;gap:10px;transition:background .25s,color .25s}.tvet-site .course-bottom button span{font-size:11px;font-weight:600}.tvet-site .course-note{font-size:12px;line-height:1.8;margin-top:22px}
 .tvet-site .about{display:flex;flex-direction:column-reverse;gap:34px;background:#efe6dc;position:relative;border-radius:30px 30px 0 0}
@@ -63,7 +63,7 @@
 @starting-style{.tvet-site dialog[open]{transform:translateY(50px);opacity:0}.tvet-site dialog[open]::backdrop{opacity:0}}
 @keyframes card-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(min-width:600px){.tvet-site .hero-copy{padding:55px 40px 35px}.tvet-site .hero-visual{margin:0 40px;height:480px;border-radius:220px 220px 12px 12px}.tvet-site .section{padding:80px 40px}.tvet-site .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tvet-site .course-body{padding:22px}.tvet-site .course-body h3{font-size:20px}.tvet-site .course-bottom{flex-wrap:wrap}.tvet-site .campus-grid{grid-template-columns:1fr 1fr}.tvet-site .campus figure img{height:330px}.tvet-site .form-row{grid-template-columns:1fr 1fr;gap:18px}.tvet-site .contact form{padding:36px}.tvet-site dialog{max-width:650px;width:calc(100% - 48px);margin:auto;border-radius:20px}.tvet-site #video-dialog{max-width:900px}}
-@media(min-width:1100px){.tvet-site header{height:92px;padding:0 5%;gap:32px}.tvet-site .brand{font-size:25px}.tvet-site .brand-symbol{font-size:51px}.tvet-site .menu{display:none}.tvet-site nav{display:flex;flex-direction:row;position:static;visibility:visible;opacity:1;transform:none;pointer-events:auto;background:none;box-shadow:none;margin-left:auto;padding:0;gap:28px}.tvet-site nav a{font-size:13px;border:0;padding:12px 0;position:relative}.tvet-site nav a:after{content:'';height:1px;background:var(--gold);position:absolute;bottom:8px;left:0;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .3s}.tvet-site nav a:hover:after,.tvet-site nav a.current:after{transform:scaleX(1)}.tvet-site .nav-cta{display:flex;font-size:12px;padding:11px 20px;min-height:45px}.tvet-site .hero{display:grid;grid-template-columns:1.12fr 1fr;min-height:720px;padding:0 5% 50px;align-items:center;gap:4%}.hero-index{display:block;position:absolute;left:1.4%;top:50%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;letter-spacing:2px;color:#c8a99c}.tvet-site .hero-copy{padding:65px 0 35px}.tvet-site .hero h1{font-size:clamp(58px,5.3vw,86px);letter-spacing:-3.7px;max-width:750px}.tvet-site .hero .eyebrow{font-size:10px;letter-spacing:1.8px}.tvet-site .hero-copy>p{max-width:460px}.tvet-site .hero-visual{height:580px;margin:40px 0 0;border-radius:250px 250px 10px 10px;overflow:visible;background:none}.tvet-site .hero-photo{clip-path:inset(0);height:100%;top:0;object-fit:cover;object-position:center;border-radius:250px 250px 10px 10px;content:url('/assets/813546528_122110983411465506_6516183990178022625_n.jpg')}.tvet-site .hero-visual{overflow:hidden}.tvet-site .hero-photo{height:190%;top:-50%;border-radius:0}.tvet-site .hero-visual:after{border-radius:inherit}.tvet-site .photo-label{top:45px}.tvet-site .image-caption{left:38px;bottom:35px}.tvet-site .image-caption h2{font-size:31px}.tvet-site .skill-note{bottom:180px;right:20px;padding:14px 18px}.tvet-site .skill-note strong{font-size:14px}.tvet-site .hero-foot{display:flex;margin-top:38px;font-size:12px}.tvet-site .benefit-strip{grid-template-columns:repeat(4,1fr);padding:0 5%}.tvet-site .benefit-strip>div{padding:25px 20px;border:0!important;border-right:1px solid #4a0a0820!important}.tvet-site .benefit-strip>div:first-child{padding-left:0}.tvet-site .benefit-strip>div:last-child{border-right:0!important}.tvet-site .benefit-strip strong{font-size:13px}.tvet-site .section{padding:110px 7%}.tvet-site .section h2{font-size:58px;letter-spacing:-2.5px}.tvet-site .section-top{display:flex;align-items:end;justify-content:space-between;gap:40px}.tvet-site .section-top>p{max-width:350px}.tvet-site .program-toolbar{display:flex;justify-content:space-between;align-items:center;margin:40px 0 30px}.tvet-site .filters button{font-size:13px;padding:12px 22px}.tvet-site .filters span{display:inline}.tvet-site .program-count{margin:0}.tvet-site .course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.tvet-site .course-note{margin-top:55px}.tvet-site .course-image{height:225px}.tvet-site .course-body{padding:26px}.tvet-site .course-body h3{font-size:23px}.tvet-site .about{display:grid;grid-template-columns:1fr 1.1fr;gap:8%;align-items:center;border-radius:60px 60px 0 0}.tvet-site .about-photo{height:660px;border-radius:240px 240px 8px 8px}.tvet-site .about-photo>img{height:145%;top:-7%}.tvet-site .photo-tag{font-size:10px;left:25px;bottom:40px}.tvet-site .campus-grid{gap:45px;margin-top:45px}.tvet-site .campus figure img{height:480px}.tvet-site .campus figure:nth-child(2){margin-top:65px}.tvet-site .campus figcaption h3{font-size:28px}.tvet-site .faq{grid-template-columns:1fr 1.3fr;gap:10%}.tvet-site .faq summary{font-size:17px}.tvet-site .contact{grid-template-columns:1fr 1fr;gap:8%;border-radius:60px 60px 0 0;padding-top:100px}.tvet-site .contact h2{font-size:62px}.tvet-site .contact form{padding:38px}.tvet-site footer{padding:50px 7% 25px}.tvet-site footer>p{margin-left:auto}.mobile-dock{display:none}}
+@media(min-width:1100px){.tvet-site header{height:92px;padding:0 5%;gap:32px}.tvet-site .brand{font-size:25px}.tvet-site .brand-symbol{font-size:51px}.tvet-site .menu{display:none}.tvet-site nav{display:flex;flex-direction:row;position:static;visibility:visible;opacity:1;transform:none;pointer-events:auto;background:none;box-shadow:none;margin-left:auto;padding:0;gap:28px}.tvet-site nav a{font-size:13px;border:0;padding:12px 0;position:relative}.tvet-site nav a:after{content:'';height:1px;background:var(--gold);position:absolute;bottom:8px;left:0;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .3s}.tvet-site nav a:hover:after,.tvet-site nav a.current:after{transform:scaleX(1)}.tvet-site .nav-cta{display:flex;font-size:12px;padding:11px 20px;min-height:45px}.tvet-site .hero{display:grid;grid-template-columns:1.12fr 1fr;min-height:720px;padding:0 5% 50px;align-items:center;gap:4%}.hero-index{display:block;position:absolute;left:1.4%;top:50%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;letter-spacing:2px;color:#c8a99c}.tvet-site .hero-copy{padding:65px 0 35px}.tvet-site .hero h1{font-size:clamp(58px,5.3vw,86px);letter-spacing:-3.7px;max-width:750px}.tvet-site .hero .eyebrow{font-size:10px;letter-spacing:1.8px}.tvet-site .hero-copy>p{max-width:460px}.tvet-site .hero-visual{height:580px;margin:40px 0 0;border-radius:250px 250px 10px 10px;overflow:visible;background:none}.tvet-site .hero-photo{clip-path:inset(0);height:100%;top:0;object-fit:cover;object-position:center;border-radius:250px 250px 10px 10px}.tvet-site .hero-visual{overflow:hidden}.tvet-site .hero-photo{height:190%;top:-50%;border-radius:0}.tvet-site .hero-visual:after{border-radius:inherit}.tvet-site .photo-label{top:45px}.tvet-site .image-caption{left:38px;bottom:35px}.tvet-site .image-caption h2{font-size:31px}.tvet-site .skill-note{bottom:180px;right:20px;padding:14px 18px}.tvet-site .skill-note strong{font-size:14px}.tvet-site .hero-foot{display:flex;margin-top:38px;font-size:12px}.tvet-site .benefit-strip{grid-template-columns:repeat(4,1fr);padding:0 5%}.tvet-site .benefit-strip>div{padding:25px 20px;border:0!important;border-right:1px solid #4a0a0820!important}.tvet-site .benefit-strip>div:first-child{padding-left:0}.tvet-site .benefit-strip>div:last-child{border-right:0!important}.tvet-site .benefit-strip strong{font-size:13px}.tvet-site .section{padding:110px 7%}.tvet-site .section h2{font-size:58px;letter-spacing:-2.5px}.tvet-site .section-top{display:flex;align-items:end;justify-content:space-between;gap:40px}.tvet-site .section-top>p{max-width:350px}.tvet-site .program-toolbar{display:flex;justify-content:space-between;align-items:center;margin:40px 0 30px}.tvet-site .filters button{font-size:13px;padding:12px 22px}.tvet-site .filters span{display:inline}.tvet-site .program-count{margin:0}.tvet-site .course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.tvet-site .course-note{margin-top:55px}.tvet-site .course-image{height:225px}.tvet-site .course-body{padding:26px}.tvet-site .course-body h3{font-size:23px}.tvet-site .about{display:grid;grid-template-columns:1fr 1.1fr;gap:8%;align-items:center;border-radius:60px 60px 0 0}.tvet-site .about-photo{height:660px;border-radius:240px 240px 8px 8px}.tvet-site .about-photo>img{height:145%;top:-7%}.tvet-site .photo-tag{font-size:10px;left:25px;bottom:40px}.tvet-site .campus-grid{gap:45px;margin-top:45px}.tvet-site .campus figure img{height:480px}.tvet-site .campus figure:nth-child(2){margin-top:65px}.tvet-site .campus figcaption h3{font-size:28px}.tvet-site .faq{grid-template-columns:1fr 1.3fr;gap:10%}.tvet-site .faq summary{font-size:17px}.tvet-site .contact{grid-template-columns:1fr 1fr;gap:8%;border-radius:60px 60px 0 0;padding-top:100px}.tvet-site .contact h2{font-size:62px}.tvet-site .contact form{padding:38px}.tvet-site footer{padding:50px 7% 25px}.tvet-site footer>p{margin-left:auto}.mobile-dock{display:none}}
 @media(hover:hover){.tvet-site .button:hover{transform:translateY(-3px);box-shadow:0 7px 20px #2605031a}.tvet-site .button:hover>span{transform:translate(3px,-3px)}.tvet-site .course-card:hover{transform:translateY(-6px);box-shadow:0 18px 45px #4a0a0812}.tvet-site .course-card:hover .course-image img{transform:scale(1.055)}.tvet-site .course-bottom button:hover{background:var(--burgundy);color:white}.tvet-site .hero-visual:hover .hero-photo{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.tvet-site{scroll-behavior:auto}.tvet-site *,.tvet-site *:before,.tvet-site *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.tvet-site .hero-photo{transform:none}}
 
@@ -188,7 +188,7 @@
 .compare-programs { margin: 12px 0 20px; }
 
 @media(min-width:1100px){
-  .tvet-site .campus-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:stretch}
+  .tvet-site .campus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch}
   .tvet-site .campus figure{padding:16px}
   .tvet-site .campus figcaption{min-height:112px;padding:8px 4px 20px}
   .tvet-site .campus figcaption h3{font-size:clamp(20px,1.7vw,26px)}
@@ -252,3 +252,56 @@
   .tvet-site .contact-map iframe{flex:1;height:100%;min-height:300px}
 }
 .tvet-site header>.brand{margin-left:12px}
+
+/* Image logo (editable in admin: General → Logo) */
+.tvet-site .brand-logo{display:flex;align-items:center;flex-shrink:0;line-height:0}
+.tvet-site .brand-logo img{display:block;height:46px;width:auto;max-width:56vw}
+.tvet-site footer .brand-logo img{height:40px}
+@media(min-width:1100px){.tvet-site header .brand-logo img{height:58px}.tvet-site footer .brand-logo img{height:48px}}
+.tvet-site #map-link{display:inline-block;margin-top:10px;color:#e0b36a;font-size:13px}.tvet-site #map-link:hover{color:#fff}
+.tvet-site #map-link[hidden]{display:none}
+
+/* Instagram feed: a layer over the bottom strip of the Elfsight widget hides its "Free Instagram Feed Widget" badge.
+   The badge lives inside the widget's shadow DOM, so page CSS cannot target it directly. */
+.tvet-site .widget-frame{position:relative}
+.tvet-site .widget-frame>[class^="elfsight-app"]{position:relative;z-index:0}
+.tvet-site .widget-cover{position:absolute;left:0;right:0;bottom:0;height:46px;background:#fcfaf7;z-index:1}
+
+/* Footer: logo, tagline, accreditation and copyright each on their own row, centred */
+.tvet-site footer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.tvet-site footer>p{margin:0}
+.tvet-site footer>div{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto;border-top:0;padding-top:0}
+/* Desktop: two groups. Left: logo + tagline. Right: accreditation over copyright. */
+@media(min-width:1100px){
+  .tvet-site footer{flex-direction:row;justify-content:flex-start;text-align:left;gap:22px}
+  .tvet-site footer>p{margin-right:auto;padding-left:22px;border-left:1px solid #4a0a0826}
+  .tvet-site footer>div{flex-direction:column;align-items:flex-end;text-align:right;gap:6px}
+}
+
+/* Hero accreditation badge (editable in admin: Hero → Accreditation badge; empty hides it) */
+.tvet-site .hero .eyebrow{margin-bottom:14px}
+.tvet-site .hero-badge{display:inline-flex;align-items:center;gap:9px;margin:0 0 26px;padding:6px 14px 6px 6px;border:1px solid #cb892066;border-radius:999px;background:#cb89201f;color:#f3dfc0;font-size:12px;font-weight:600;line-height:1.3;letter-spacing:.2px}
+.tvet-site .hero-badge .ui-icon{width:20px;height:20px;margin:0;padding:4px;border-radius:50%;background:#cb8920;color:#3a0806;stroke-width:3;flex:0 0 auto}
+.tvet-site .hero-badge:has(>span:empty){display:none}
+@media(min-width:1100px){.tvet-site .hero-badge{font-size:13px;margin-bottom:30px}}
+
+/* Programme card photo: fixed 2:1 frame on every screen, so a 1200×600 image shows whole */
+.tvet-site .course-image{height:auto;aspect-ratio:2/1}
+
+/* Footer social icons (links editable in admin: General → Footer) */
+.tvet-site .footer-social{display:flex;gap:10px}
+.tvet-site .footer-social a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #4a0a0833;color:#4a0a08;transition:background .2s,color .2s,border-color .2s}
+.tvet-site .footer-social a:hover,.tvet-site .footer-social a:focus-visible{background:#4a0a08;border-color:#4a0a08;color:#fff}
+.tvet-site .footer-social a[hidden]{display:none}
+.tvet-site .footer-social .ui-icon{width:18px;height:18px;margin:0}
+
+/* Phones and tablets: compact footer. Row 1 = logo (left) + social icons (right); below it, tagline, accreditation and copyright as one tight text block. */
+@media(max-width:1099px){
+  .tvet-site footer{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;column-gap:16px;row-gap:4px}
+  .tvet-site footer>div{display:contents}
+  .tvet-site footer>.brand{grid-column:1;grid-row:1;justify-self:start}
+  .tvet-site footer .footer-social{grid-column:2;grid-row:1;gap:8px}
+  .tvet-site footer .footer-social a{width:36px;height:36px}
+  .tvet-site footer>p{grid-column:1/-1;margin-top:14px}
+  .tvet-site footer>div>span[data-t]{grid-column:1/-1;justify-self:stretch;text-align:left;font-size:12px;line-height:1.5}
+}

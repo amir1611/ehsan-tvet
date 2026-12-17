@@ -1,4 +1,7 @@
 const messages = {
+  "Muat naik video tidak disokong pada hos ini.": "Video uploads are not available on this hosting. Replace the video file on the server instead.",
+  "Video terlalu besar (maksimum 100MB).": "The video must be 100 MB or smaller.",
+  "Format video tidak sah. Gunakan MP4.": "Choose an MP4 video.",
   "Anda tidak boleh memadam akaun sendiri.": "You cannot delete your own account.",
   "Anda tidak boleh mengubah akses akaun sendiri.": "You cannot change your own access.",
   "Anda tidak boleh menukar peranan sendiri.": "You cannot change your own role.",
@@ -17,6 +20,7 @@ const messages = {
   "Kata laluan semasa tidak betul.": "The current password is incorrect.",
   "Lengkapkan maklumat dan persetujuan anda.": "Complete the required fields and confirm your consent.",
   "Lengkapkan nama, peranan dan kata laluan (sekurang-kurangnya 8 aksara).": "Enter a name, select a role and use a password with at least 8 characters.",
+  "Masukkan ID Meta Pixel yang sah.": "Enter a valid Meta Pixel ID.",
   "Maklumat tidak sah.": "Invalid sign-in details.",
   "Mesti ada sekurang-kurangnya satu pentadbir aktif.": "At least one administrator must remain active.",
   "Nama pengguna 3–60 aksara (huruf kecil, nombor, . _ @ -).": "Use 3–60 lowercase letters, numbers, periods, underscores, @ or hyphens for the username.",

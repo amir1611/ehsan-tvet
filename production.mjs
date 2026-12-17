@@ -1,7 +1,7 @@
 import pg from 'pg';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {createApplication} from './server.mjs';
+import {bufferedResponse,createApplication} from './server.mjs';
 
 let pool;
 let schemaReady=false;
@@ -16,25 +16,6 @@ function database() {
     pool.on('error', () => console.error('Database connection closed unexpectedly.'));
   }
   return pool;
-}
-
-// Buffer the response until its state and audit records have committed together.
-function bufferedResponse() {
-  const headers = new Map();
-  return {
-    statusCode: 200, body: undefined,
-    setHeader(name,value) { headers.set(name,value); },
-    writeHead(status,values={}) {
-      this.statusCode=status;
-      for (const [name,value] of Object.entries(values)) headers.set(name,value);
-    },
-    end(body) { this.body=body; },
-    flush(res) {
-      for (const [name,value] of headers) res.setHeader(name,value);
-      res.statusCode=this.statusCode;
-      res.end(this.body);
-    },
-  };
 }
 
 export default async function production(req,res) {

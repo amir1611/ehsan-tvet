@@ -20,10 +20,42 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/((?!(?:index(?:\\.html)?|banding-program(?:\\.html)?|program/[^/]+)$).+)",
+      "headers": [
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com; style-src 'self' 'unsafe-inline' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://fonts.googleapis.com; font-src 'self' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://*.cdninstagram.com https://*.fbcdn.net; media-src 'self' blob: https://*.cdninstagram.com https://*.fbcdn.net; connect-src 'self' https://www.facebook.com https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com; frame-src 'self' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/(index(?:\\.html)?|banding-program(?:\\.html)?)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com; style-src 'self' 'unsafe-inline' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://fonts.googleapis.com; font-src 'self' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://*.cdninstagram.com https://*.fbcdn.net; media-src 'self' blob: https://*.cdninstagram.com https://*.fbcdn.net; connect-src 'self' https://www.facebook.com https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com; frame-src 'self' https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/program/([^/]+)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com; media-src 'self' blob:; connect-src 'self' https://www.facebook.com; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
         }
       ]
     },

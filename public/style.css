@@ -12,3 +12,44 @@
 .contact h2 span{color:#cb8920}
 .hero-photo{height:180%;top:-54%}
 @media(max-width:760px){.hero-photo{height:210%;top:-63%}}
+
+.meta-preference {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: .35rem 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.meta-consent {
+  position: fixed;
+  z-index: 100;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  max-width: 31rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 .5rem 2rem #0002;
+  text-align: left;
+}
+
+.meta-consent h2 {
+  font-size: 1.15rem;
+  margin: 0 0 .35rem;
+}
+
+.meta-consent p {
+  color: var(--muted);
+  font-size: .9rem;
+  margin: 0 0 .85rem;
+}
+
+.meta-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}

@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {createApplication} from './server.mjs';
+import {bufferedResponse,createApplication} from './server.mjs';
 
 let pool;
 let schemaReady = false;
@@ -83,18 +83,17 @@ export default async function production(req, res) {
         return rows[0];
       },
     };
-    // Pass the real response straight through to the static-file/streaming
-    // code in server.mjs (index.html, CSS/JS, byte-range media, etc.) —
-    // it needs a real writable stream, not a mock. The database commit
-    // below runs after the handler finishes, independent of whether a
-    // response was already streamed to the client.
+    // API clients receive a success response only after the write commits.
+    // Static files need the real response to stream large assets.
+    const response = req.url.startsWith('/api/') ? bufferedResponse() : res;
     const handle = await createApplication(storage);
-    await handle(req, res);
+    await handle(req, response);
     documents['sessions.json'] = [...storage.sessions].filter(([, session]) => session.exp > now);
     documents['limits.json'] = buckets;
     await conn.query('UPDATE ehsan_state SET payload = ? WHERE id = 1', [JSON.stringify(documents)]);
     await conn.commit();
     schemaReady = true;
+    if (response !== res) response.flush(res);
   } catch (error) {
     if (conn) await conn.rollback().catch(() => {});
     console.error('Admin backend request failed.', error.code || error.name || error);

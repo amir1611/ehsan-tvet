@@ -22,7 +22,8 @@ const memberId='0123456789abcdef';
 const restricted=[
   ['GET','session'],['POST','logout'],['PATCH','me/password'],['GET','enquiries'],
   ['PATCH','enquiries/'+memberId],['POST','upload'],['PUT','content'],['GET','users'],
-  ['POST','users'],['PATCH','users/'+memberId],['DELETE','users/'+memberId],['GET','audit']
+  ['POST','users'],['PATCH','users/'+memberId],['DELETE','users/'+memberId],['GET','audit'],
+  ['GET','meta-tracking'],['PUT','meta-tracking']
 ];
 for(const [method,path] of restricted){
   assert.equal((await call('/api/'+path,method)).status,401,method+' '+path);
@@ -38,6 +39,17 @@ assert.equal((await call('/api/enquiries')).status,401);
 assert.equal((await call('/api/content','PUT',{})).status,401);
 assert.equal((await call('/api/login','POST',{username:'admin',password:'wrong'})).status,401);
 const login=await call('/api/login','POST',{username:'admin',password:'test-only-password'});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];assert.match(login.headers.get('set-cookie'),/HttpOnly/);
+const tracking = {enabled:true,pixelId:'1234567890123456'};
+assert.deepEqual(await (await call('/api/meta-pixel')).json(),{pixelId:''});
+assert.deepEqual(await (await call('/api/meta-tracking','GET',null,cookie)).json(),{enabled:false,pixelId:''});
+assert.equal((await call('/api/meta-tracking','PUT',{...tracking,pixelId:'https://example.test'},cookie)).status,400);
+assert.equal((await call('/api/meta-tracking','PUT',{...tracking,pixelId:''},cookie)).status,400);
+assert.equal((await call('/api/meta-tracking','PUT',tracking,cookie)).status,200);
+assert.deepEqual(await (await call('/api/meta-pixel')).json(),{pixelId:tracking.pixelId});
+for(const path of ['/','/program/satu-fasa','/banding-program']){
+  assert.match((await call(path)).headers.get('content-security-policy'),/https:\/\/connect\.facebook\.net/);
+}
+assert.doesNotMatch(adminPage.headers.get('content-security-policy'),/facebook/);
 let content=await(await call('/api/content')).json();content.heroTitle='Tajuk ujian\nBaris kedua';content.courses[0].fee='RM 9,400';assert.equal((await call('/api/content','PUT',content,cookie)).status,200);
 assert.equal((await call('/api/content','PUT',{},cookie)).status,400);
 assert.equal((await call('/api/enquiries','POST',{name:'Test'})).status,400);
@@ -48,7 +60,7 @@ assert.equal((await call('/api/enquiries/'+enquiries[0].id,'PATCH',{status:'Dihu
 const cross=await fetch(base+'/api/content',{method:'PUT',headers:{Origin:'https://other.example','Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(content)});assert.equal(cross.status,403);
 const mk=await call('/api/users','POST',{username:'penyunting',name:'Penyunting',role:'editor',password:'editor-pass-1'},cookie);assert.equal(mk.status,201);const staffMk=await call('/api/users','POST',{username:'staf',name:'Staf',role:'staff',password:'staff-pass-12'},cookie);assert.equal(staffMk.status,201);
 const ed=(await call('/api/login','POST',{username:'penyunting',password:'editor-pass-1'})).headers.get('set-cookie').split(';')[0],st=(await call('/api/login','POST',{username:'staf',password:'staff-pass-12'})).headers.get('set-cookie').split(';')[0];
-for(const [method,path] of restricted.filter(([,path])=>path.startsWith('users')||path==='audit')){
+for(const [method,path] of restricted.filter(([,path])=>path.startsWith('users')||path==='audit'||path==='meta-tracking')){
   for(const session of [ed,st])assert.equal((await call('/api/'+path,method,null,session)).status,403,method+' '+path);
 }
 assert.equal((await call('/api/enquiries/'+memberId,'PATCH',{},ed)).status,403);
@@ -65,8 +77,12 @@ const unchanged=(await(await call('/api/users','GET',null,cookie)).json()).find(
 assert.equal((await call('/api/users','POST',{username:'prototype-test',name:'Fixture',role:'toString',password:'fixture-pass-12'},cookie)).status,400);
 assert.equal((await call('/api/users','POST',{username:'fixture@example',name:'Fixture',role:'staff',password:'fixture-pass-12'},cookie)).status,201);
 assert.equal((await call('/api/login','POST',{username:'admin',password:'nope'})).status,401);
-for(const action of ['login','login_failed','user_create','content_update']){const log=await(await call('/api/audit?action='+action,'GET',null,cookie)).json();assert.ok(log.items.some(e=>e.action===action));assert.ok(!JSON.stringify(log).includes('test-only-password'))}
+for(const action of ['login','login_failed','user_create','content_update','meta_tracking_update']){const log=await(await call('/api/audit?action='+action,'GET',null,cookie)).json();assert.ok(log.items.some(e=>e.action===action));assert.ok(!JSON.stringify(log).includes('test-only-password'))}
 await stop();await start();const logged=await call('/api/login','POST',{username:'admin',password:'test-only-password'}),newCookie=logged.headers.get('set-cookie').split(';')[0];
 assert.equal((await(await call('/api/content')).json()).heroTitle,content.heroTitle);enquiries=await(await call('/api/enquiries','GET',null,newCookie)).json();assert.equal(enquiries.length,3);assert.equal(enquiries[0].status,'Dihubungi');
+assert.deepEqual(await (await call('/api/meta-pixel')).json(),{pixelId:tracking.pixelId});
+assert.equal((await call('/api/meta-tracking','PUT',{...tracking,enabled:false},newCookie)).status,200);
+assert.deepEqual(await (await call('/api/meta-pixel')).json(),{pixelId:''});
+assert.deepEqual(await (await call('/api/meta-tracking','GET',null,newCookie)).json(),{...tracking,enabled:false});
 assert.equal((await call('/api/logout','POST',{},newCookie)).status,200);assert.equal((await call('/api/enquiries','GET',null,newCookie)).status,401);
 });

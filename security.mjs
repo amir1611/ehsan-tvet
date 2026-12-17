@@ -3,7 +3,7 @@ import {promisify} from 'node:util';
 
 const derive = promisify(scrypt);
 export const USERNAME = /^[a-z0-9._@-]{3,60}$/;
-export const ROLES = Object.freeze({admin:['content','enquiries','users','audit'],editor:['content'],staff:['enquiries']});
+export const ROLES = Object.freeze({admin:['content','enquiries','users','audit','tracking'],editor:['content'],staff:['enquiries']});
 export const validRole = role => typeof role === 'string' && Object.hasOwn(ROLES,role);
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export function byteRange(header,size){
@@ -58,3 +58,15 @@ export function rateLimiter({windowMs=900000,maxKeys=10000,now=Date.now}={}) {
   };
 }
 export const contentSecurityPolicy="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+// Public pages also allow Meta Pixel and the Elfsight Instagram feed (homepage, below the campus section).
+const ELFSIGHT='https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com';
+const INSTAGRAM_MEDIA='https://*.cdninstagram.com https://*.fbcdn.net';
+export const metaContentSecurityPolicy=contentSecurityPolicy
+  .replace("script-src 'self'", "script-src 'self' https://connect.facebook.net "+ELFSIGHT)
+  .replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' "+ELFSIGHT)
+  .replace("font-src 'self'", "font-src 'self' "+ELFSIGHT)
+  .replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https://www.facebook.com "+ELFSIGHT+" "+INSTAGRAM_MEDIA)
+  .replace("connect-src 'self'", "connect-src 'self' https://www.facebook.com "+ELFSIGHT)
+  .replace("frame-src 'self'", "frame-src 'self' "+ELFSIGHT)
+  .replace("media-src 'self' blob:", "media-src 'self' blob: "+INSTAGRAM_MEDIA);

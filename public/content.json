@@ -2,8 +2,8 @@
   "heroTitle": "Kemahiran hari ini.\nKejayaan masa depan.",
   "heroText": "Langkah pertama ke arah kerjaya berkemahiran bermula di sini. Bina keyakinan dan kuasai kemahiran elektrik bersama Ehsan TVET Institute.",
   "phone": "0123309016",
-  "email": "nur.atika@rise.edu.my",
-  "address": "Lot 1155, GRN 24726, Mukim Si Rusa, 71009 Port Dickson, Negeri Sembilan",
+  "email": "pks_kas65@yahoo.com",
+  "address": "No 1, Batu 13, Jalan Pantai, 71250 Port Dickson, Negeri Sembilan",
   "courses": [
     {
       "id": "satu-fasa",
@@ -12,7 +12,7 @@
       "category": "Sijil Penuh",
       "code": "F432-005-2:2019",
       "fee": "RM 9,375",
-      "duration": "Hubungi penyelaras",
+      "duration": "1 tahun",
       "description": "Kuasai asas pendawaian domestik, pemasangan dan pembaikan sistem elektrik melalui latihan praktikal.",
       "requirements": "Warganegara Malaysia, umur 15–45 tahun. Boleh membaca, menulis dan mengira; sihat tubuh badan dan tidak rabun warna.",
       "image": "813546528_122110983411465506_6516183990178022625_n.jpg",
@@ -25,7 +25,7 @@
       "category": "Sijil Penuh",
       "code": "F432-005-3:2019",
       "fee": "RM 10,375",
-      "duration": "Hubungi penyelaras",
+      "duration": "1 tahun",
       "description": "Tingkatkan kemahiran dalam sistem elektrik industri, kawalan mesin dan penyelenggaraan tiga fasa.",
       "requirements": "Warganegara Malaysia, umur 16–35 tahun. Mempunyai SKM Tahap 2 dalam bidang elektrikal; sihat tubuh badan dan tidak rabun warna.",
       "image": "812064823_122110983945465506_613335284846218575_n.jpg",
@@ -52,6 +52,8 @@
     },
     "hero": {
       "eyebrow": "EHSAN TVET INSTITUTE · PORT DICKSON",
+      "accreditation": "Kod Pusat Bertauliah JPK: L00408",
+      "videoButton": "Kenali Ehsan TVET",
       "cta": "Terokai Program",
       "image": "813546528_122110983411465506_6516183990178022625_n.jpg",
       "photoLabel": "PRAKTIKAL HARI INI.\nPROFESIONAL ESOK.",
@@ -77,6 +79,17 @@
       }
     ],
     "programs": {
+      "filterAll": "Semua Program",
+      "filterFull": "Sijil Penuh",
+      "filterShort": "Kursus Pendek",
+      "compare": "Bandingkan yuran dan syarat program ↗",
+      "cardLink": "Lihat program",
+      "detailFee": "Yuran",
+      "detailDuration": "Tempoh",
+      "detailRequirements": "Syarat kelayakan",
+      "detailNote": "Maklumat yuran dan tempoh tertakluk kepada pengesahan institusi.",
+      "detailPdf": "Lihat maklumat kursus (PDF) ↗",
+      "detailCta": "Saya Berminat ↗",
       "eyebrow": "PROGRAM PILIHAN ANDA",
       "heading": "Cari kemahiran.\nCipta peluang.",
       "intro": "Dari langkah pertama hingga kemahiran lanjutan,\npilih laluan yang sesuai dengan cita-cita anda.",
@@ -107,6 +120,7 @@
       "eyebrow": "LEBIH DEKAT DENGAN KAMI",
       "heading": "Di sinilah semuanya bermula.",
       "videoLink": "Tonton video kampus ↗",
+      "video": "video.mp4",
       "figures": [
         {
           "image": "793678098_18090892553235229_5871168263622142079_n.jpeg",
@@ -122,6 +136,11 @@
           "image": "pengambilan-januari-2027.png",
           "kicker": "PENGAMBILAN BAHARU",
           "title": "Mulakan langkah pada Januari 2027."
+        },
+        {
+          "image": "konvokesyen-ehsan-tvet.jpg",
+          "kicker": "KONVOKESYEN",
+          "title": "Meraikan kejayaan bersama."
         }
       ]
     },
@@ -141,7 +160,7 @@
         },
         {
           "q": "Berapa lama tempoh pengajian?",
-          "a": "Tempoh bergantung pada program dan pengambilan. Hubungi penyelaras untuk pengesahan tempoh terkini sebelum memohon."
+          "a": "Tempoh pengajian bagi SKM Tahap 2 (Satu Fasa) dan SKM Tahap 3 (Tiga Fasa) ialah 1 tahun. Bagi kursus pendek MCU-12, hubungi penyelaras untuk tempoh terkini."
         },
         {
           "q": "Di manakah lokasi Ehsan TVET Institute?",
@@ -154,15 +173,59 @@
       ]
     },
     "contact": {
+      "phoneLabel": "TELEFON",
+      "emailLabel": "E-MEL",
+      "addressLabel": "KUNJUNGI KAMPUS",
+      "mapQuery": "Ehsan TVET Institute, Port Dickson",
+      "mapLink": "https://maps.app.goo.gl/6fVMuo4ibzvzyPPh6",
+      "mapLinkLabel": "Buka di Google Maps ↗",
+      "whatsappMessage": "Salam, saya berminat dengan program Ehsan TVET.",
       "eyebrow": "LANGKAH PERTAMA ANDA",
       "heading": "Masa depan bermula\ndengan langkah hari ini.",
       "intro": "Tinggalkan maklumat anda dan kami akan membantu anda memilih program yang sesuai dengan minat dan kelayakan anda.",
       "whatsapp": "Hubungi melalui WhatsApp",
       "formTitle": "Jom, bina masa depan anda."
     },
+    "brand": {
+      "logo": "logo-ehsan-tvet.png",
+      "name": "Ehsan TVET Institute"
+    },
+    "nav": {
+      "about": "Tentang Kami",
+      "programs": "Program Kami",
+      "campus": "Kehidupan Kampus",
+      "faq": "Soalan Lazim",
+      "cta": "Mohon Sekarang"
+    },
+    "form": {
+      "name": "Nama penuh",
+      "namePlaceholder": "Nama seperti dalam MyKad",
+      "phone": "Nombor telefon",
+      "phonePlaceholder": "01X-XXXXXXX",
+      "email": "Alamat e-mel",
+      "emailPlaceholder": "nama@emel.com",
+      "course": "Program yang diminati",
+      "courseDefault": "Saya perlukan panduan",
+      "message": "Pertanyaan anda",
+      "optional": "(pilihan)",
+      "messagePlaceholder": "Apa yang boleh kami bantu?",
+      "consent": "Saya bersetuju maklumat ini digunakan oleh Ehsan TVET untuk menghubungi saya berkenaan pertanyaan ini.",
+      "submit": "Hantar Pertanyaan",
+      "sending": "Menghantar pertanyaan…",
+      "success": "Terima kasih! Pertanyaan anda telah diterima. Pasukan kami akan menghubungi anda.",
+      "error": "Tidak dapat menghantar. Sila cuba lagi.",
+      "staticNotice": "Sila hubungi penyelaras melalui WhatsApp untuk menghantar pertanyaan anda."
+    },
+    "dock": {
+      "programs": "Lihat Program",
+      "interest": "Saya Berminat"
+    },
     "footer": {
-      "tagline": "Ilmu. Kemahiran. Pengalaman. Kerjaya.",
-      "copyright": "© 2026 Ehsan TVET Institute."
+      "tagline": "Ilmu. Kemahiran. Kejayaan.",
+      "accreditation": "EHSAN TVET INSTITUTE (Kod Pusat Bertauliah JPK: L00408)",
+      "copyright": "© 2026 Ehsan TVET Institute.",
+      "facebook": "https://www.facebook.com/p/EHSAN-TVET-Institute-61593965201827/",
+      "instagram": "https://www.instagram.com/ehsantvet/"
     }
   }
 }

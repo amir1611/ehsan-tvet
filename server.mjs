@@ -4,20 +4,42 @@ import {createReadStream} from 'node:fs';
 import {resolve,extname,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes,createHash} from 'node:crypto';
-import {USERNAME,ROLES,validRole,isObject,hashPassword,checkPassword,jsonBody,validEnquiry,rateLimiter,contentSecurityPolicy,byteRange} from './security.mjs';
+import {USERNAME,ROLES,validRole,isObject,hashPassword,checkPassword,jsonBody,validEnquiry,rateLimiter,contentSecurityPolicy,metaContentSecurityPolicy,byteRange} from './security.mjs';
 import {initialContent,siteDefaults} from './seed.mjs';
+// Buffer the response until its state and audit records have committed together.
+export function bufferedResponse() {
+  const headers = new Map();
+  return {
+    statusCode: 200, body: undefined,
+    setHeader(name,value) { headers.set(name,value); },
+    writeHead(status,values={}) {
+      this.statusCode=status;
+      for (const [name,value] of Object.entries(values)) headers.set(name,value);
+    },
+    end(body) { this.body=body; },
+    flush(res) {
+      for (const [name,value] of headers) res.setHeader(name,value);
+      res.statusCode=this.statusCode;
+      res.end(this.body);
+    },
+  };
+}
+
 export async function createApplication(storage = null) {
 const root=dirname(fileURLToPath(import.meta.url)),publicRoot=resolve(root,'public'),data=process.env.DATA_DIR||resolve(root,'data');
 const uploads=resolve(data,'uploads');if(!storage)await mkdir(uploads,{recursive:true});
 const read=async(name,fallback)=>{if(storage)return storage.read(name,fallback);try{return JSON.parse(await readFile(resolve(data,name),'utf8'))}catch(e){if(e.code==='ENOENT')return fallback;throw e}};
 const writes=new Map();
 // Fills missing keys from the defaults and rejects values of the wrong shape.
-function conform(d,v,key=''){if(typeof d==='string'){if(v===undefined)return d;if(typeof v!=='string'||v.length>5000||(key==='image'&&!/^[\w. -]*$/.test(v)))throw Error('site');return v}
+function conform(d,v,key=''){if(typeof d==='string'){if(v===undefined)return d;if(typeof v!=='string'||v.length>5000||(['image','logo','video'].includes(key)&&!/^[\w. -]*$/.test(v)))throw Error('site');return v}
 if(v!==undefined&&(v===null||typeof v!=='object'||Array.isArray(v)!==Array.isArray(d)))throw Error('site');
 if(Array.isArray(d))return d.map((x,i)=>conform(x,v?.[i]));return Object.fromEntries(Object.keys(d).map(k=>[k,conform(d[k],v?.[k],k)]))}
 const save=(name,value)=>{if(storage)return storage.save(name,value);const snapshot=JSON.stringify(value,null,2),previous=writes.get(name)||Promise.resolve();const next=previous.catch(()=>{}).then(async()=>{const p=resolve(data,name),t=p+'.tmp';await writeFile(t,snapshot,{mode:0o600});await rename(t,p)});writes.set(name,next);return next};
 let content=await read('content.json',initialContent),enquiries=await read('enquiries.json',[]);
 content.site=conform(siteDefaults,content.site);
+const trackingFile = 'meta-tracking.json';
+const pixelIdPattern = /^[0-9]{5,25}$/;
+let metaTracking = await read(trackingFile, {enabled:false,pixelId:''});
 let users=await read('users.json',null);
 if(!users&&storage){const bootstrap=JSON.parse(process.env.ADMIN_BOOTSTRAP||'null');if(!bootstrap||!USERNAME.test(bootstrap.username)||!bootstrap.salt?.match(/^[a-f0-9]{32}$/)||!bootstrap.hash?.match(/^[a-f0-9]{128}$/))throw Error('Admin bootstrap is missing');users=[{id:randomBytes(8).toString('hex'),name:'Admin',role:'admin',active:true,createdAt:new Date().toISOString(),lastLoginAt:null,username:bootstrap.username,salt:bootstrap.salt,hash:bootstrap.hash}];await save('users.json',users)}
 if(!users){const legacy=process.env.ADMIN_PASSWORD?null:await read('credentials.json',null);let creds=legacy;if(!creds){const password=process.env.ADMIN_PASSWORD||randomBytes(12).toString('base64url');creds=await hashPassword(password);if(!process.env.ADMIN_PASSWORD)console.log('Initial admin password:',password)}
@@ -39,12 +61,15 @@ async function rawBody(req,max){if(Buffer.isBuffer(req.body)){if(req.body.length
 const imageType=b=>b[0]===0xff&&b[1]===0xd8&&b[2]===0xff?'jpg':b.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))?'png':b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP'?'webp':null;
 const body=jsonBody,limit=storage?storage.limit:rateLimiter();
 const fields=['heroTitle','heroText','phone','email','address'];
+const VIDEO_MAX=100*1024*1024;
 function diffContent(a,b){const out=[],changed=[];for(const k of fields)if(a[k]!==b[k])changed.push(k);for(const k of Object.keys(siteDefaults))if(JSON.stringify(a.site?.[k])!==JSON.stringify(b.site[k]))changed.push('seksyen '+k);if(changed.length)out.push({action:'content_update',target:'Kandungan Laman',detail:'Diubah: '+changed.join(', ')});
 const old=new Map(a.courses.map(c=>[c.id,c])),seen=new Set();for(const c of b.courses){seen.add(c.id);const o=old.get(c.id);if(!o)out.push({action:'course_create',target:c.title,detail:`Kod ${c.code}`});else{const f=Object.keys(c).filter(k=>c[k]!==o[k]);if(f.length)out.push({action:'course_update',target:c.title,detail:'Diubah: '+f.join(', ')})}}
 for(const o of a.courses)if(!seen.has(o.id))out.push({action:'course_delete',target:o.title,detail:`Kod ${o.code}`});return out}
 // Every API method must declare its access level before a handler can run.
 const apiRoutes = new Map([
   ['/api/content', {GET:'public', PUT:'content'}],
+  ['/api/meta-pixel', {GET:'public'}],
+  ['/api/meta-tracking', {GET:'tracking', PUT:'tracking'}],
   ['/api/login', {POST:'public'}],
   ['/api/enquiries', {POST:'public', GET:'enquiries'}],
   ['/api/enquiries/:id', {PATCH:'enquiries'}],
@@ -52,6 +77,7 @@ const apiRoutes = new Map([
   ['/api/logout', {POST:'session'}],
   ['/api/me/password', {PATCH:'session'}],
   ['/api/upload', {POST:'content'}],
+  ['/api/upload-video', {POST:'content'}],
   ['/api/users', {GET:'users', POST:'users'}],
   ['/api/users/:id', {PATCH:'users', DELETE:'users'}],
   ['/api/audit', {GET:'audit'}],
@@ -79,6 +105,7 @@ function authorizeApi(req,res,path,me) {
     const type = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
     const allowed = path === '/api/upload'
       ? ['application/octet-stream','image/jpeg','image/png','image/webp']
+      : path === '/api/upload-video' ? ['application/octet-stream','video/mp4']
       : ['application/json'];
     if (!allowed.includes(type)) return send(res,415,{error:'Format permintaan tidak disokong.'});
   }
@@ -98,6 +125,25 @@ if(storage&&/^\/api\/media\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(path)){
 const me=path.startsWith('/api/')?current(req):null;
 if((path==='/api'||path.startsWith('/api/'))&&authorizeApi(req,res,path,me)!==true)return;
 if(path==='/api/content'&&req.method==='GET')return send(res,200,content);
+if(path==='/api/meta-pixel'){
+  const {enabled,pixelId} = metaTracking;
+  return send(res,200,{pixelId:enabled && pixelIdPattern.test(pixelId) ? pixelId : ''});
+}
+if(path==='/api/meta-tracking'){
+  if(req.method==='GET')return send(res,200,metaTracking);
+  const {enabled,pixelId:rawId} = await body(req,1000);
+  const pixelId = typeof rawId==='string' ? rawId.trim() : null;
+  if(typeof enabled!=='boolean'||pixelId===null||((enabled||pixelId)&&!pixelIdPattern.test(pixelId))){
+    return send(res,400,{error:'Masukkan ID Meta Pixel yang sah.'});
+  }
+  if(enabled!==metaTracking.enabled||pixelId!==metaTracking.pixelId){
+    const next = {enabled,pixelId};
+    await save(trackingFile,next);
+    metaTracking = next;
+    await audit(req,me,'meta_tracking_update','Meta Pixel',enabled?'Tracking enabled':'Tracking disabled');
+  }
+  return send(res,200,metaTracking);
+}
 if(path==='/api/login'&&req.method==='POST'){
 if(!limit('login:'+clientIP(req),10))return send(res,429,{error:'Terlalu banyak percubaan. Cuba lagi dalam 15 minit.'});
 const {username,password}=await body(req);if(typeof username!=='string'||typeof password!=='string'||username.length>60||password.length>200)return send(res,400,{error:'Maklumat tidak sah.'});
@@ -110,6 +156,14 @@ if(!limit('enquiry:'+clientIP(req),8))return send(res,429,{error:'Sila cuba lagi
 const b=await body(req);if(!validEnquiry(b))return send(res,400,{error:'Lengkapkan maklumat dan persetujuan anda.'});
 const item={id:randomBytes(8).toString('hex'),name:b.name,phone:b.phone,email:b.email,course:String(b.course||''),message:b.message||'',status:'Baharu',createdAt:new Date().toISOString(),consentAt:new Date().toISOString()};enquiries=[item,...enquiries];await save('enquiries.json',enquiries);return send(res,201,{ok:true});}
 if(path.startsWith('/api/')){
+if(path==='/api/upload-video'&&req.method==='POST'){
+// Videos are kept as files, so only the file-backed server accepts them; database hosting has no video store.
+if(storage)return send(res,501,{error:'Muat naik video tidak disokong pada hos ini.'});
+if(!limit('upload:'+me.id,30))return send(res,429,{error:'Terlalu banyak muat naik. Cuba lagi kemudian.'});
+let buf;try{buf=await rawBody(req,VIDEO_MAX)}catch{return send(res,413,{error:'Video terlalu besar (maksimum 100MB).'})}
+if(buf.subarray(4,8).toString('latin1')!=='ftyp')return send(res,400,{error:'Format video tidak sah. Gunakan MP4.'});
+const name=randomBytes(12).toString('hex')+'.mp4';await writeFile(resolve(uploads,name),buf,{mode:0o600});
+await audit(req,me,'upload',name,`Video dimuat naik (${Math.round(buf.length/1024/1024)} MB)`);return send(res,201,{name})}
 if(path==='/api/upload'&&req.method==='POST'){
 if(!limit('upload:'+me.id,30))return send(res,429,{error:'Terlalu banyak muat naik. Cuba lagi kemudian.'});
 let buf;try{buf=await rawBody(req,4*1024*1024)}catch{return send(res,413,{error:'Imej terlalu besar (maksimum 4MB).'})}const ext=imageType(buf);if(!ext)return send(res,400,{error:'Format imej tidak sah. Gunakan JPG, PNG atau WebP.'});const name=randomBytes(12).toString('hex')+'.'+ext;if(storage)await storage.saveImage(name,buf,ext);else await writeFile(resolve(uploads,name),buf,{mode:0o600});await audit(req,me,'upload',name,`Imej dimuat naik (${Math.round(buf.length/1024)} KB)`);return send(res,201,{name})}
@@ -150,6 +204,7 @@ let served=file,allowedRoot=publicRoot,info;
 try{info=await stat(served)}catch(e){if(!requested.startsWith('/assets/'))throw e;served=resolve(uploads,requested.slice(8));allowedRoot=uploads;info=await stat(served)}
 if(!info.isFile()||!(await realpath(served)).startsWith(allowedRoot+'/'))return send(res,404,{error:'Halaman tidak ditemui'});
 const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8','.xml':'application/xml; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.pdf':'application/pdf'}[extname(served)]||'application/octet-stream';
+if(programmeRoute||requested==='/index.html')res.setHeader('Content-Security-Policy',metaContentSecurityPolicy);
 const privatePage=requested==='/admin.html',etag='"'+info.size.toString(16)+'-'+Math.trunc(info.mtimeMs).toString(16)+'"';
 res.setHeader('Content-Type',type);res.setHeader('Cache-Control',privatePage?'no-store':'public, max-age=0, must-revalidate');
 if(privatePage)res.setHeader('X-Robots-Tag','noindex, nofollow');else{res.setHeader('ETag',etag);if(req.headers['if-none-match']===etag){res.writeHead(304);return res.end()}}
