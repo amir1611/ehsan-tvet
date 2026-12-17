@@ -120,3 +120,9 @@ aside .brand-logo img{height:auto;width:100%}
 .analytics-device{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;margin-bottom:14px}
 .analytics-device i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,#cb8920 var(--w),#f1e8dc var(--w))}
 @media(max-width:900px){.analytics-grid{grid-template-columns:1fr}}
+
+/* Phones and small tablets: compact sidebar logo so each tab's content starts near the top */
+@media(max-width:850px){
+  aside .brand-logo{justify-self:start;padding:8px 14px;margin-bottom:8px;border-radius:999px}
+  aside .brand-logo img{height:36px;width:auto}
+}

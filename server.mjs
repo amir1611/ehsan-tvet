@@ -232,6 +232,8 @@ await save('users.json',users);if(notes.length)await audit(req,me,'user_update',
 if(path==='/api/audit'&&req.method==='GET'){const q=(url.searchParams.get('q')||'').toLowerCase().trim(),action=url.searchParams.get('action')||'',size=15;let items=auditLog.filter(e=>(!action||e.action===action)&&(!q||[e.username,e.target,e.detail,e.action].some(x=>String(x).toLowerCase().includes(q))));const total=items.length,pages=Math.max(1,Math.ceil(total/size)),page=Math.min(Math.max(1,Number(url.searchParams.get('page'))||1),pages);return send(res,200,{items:items.slice((page-1)*size,page*size),total,page,pages})}
 return send(res,404,{error:'Tidak ditemui'});}
 if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Kaedah tidak dibenarkan'},{Allow:'GET, HEAD'});
+// Missing pages get the branded 404 page; missing files (images, scripts) keep a short JSON reply.
+const notFound=async(res,requested)=>{if(/\.(?!html$)[a-z0-9]+$/i.test(requested))return send(res,404,{error:'Halaman tidak ditemui'});try{const html=await readFile(resolve(publicRoot,'404.html'));res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(req.method==='HEAD'?undefined:html)}catch{return send(res,404,{error:'Halaman tidak ditemui'})}};
 const programmeRoute=/^\/(?:program\/[a-z0-9-]+|banding-program)(?:\.html)?$/.test(path);
 if(programmeRoute&&path.endsWith('.html')){
   res.writeHead(308,{Location:path.slice(0,-5)+url.search});
@@ -241,7 +243,7 @@ const requested=programmeRoute?path+'.html':path==='/admin'||path==='/admin/'?'/
 try{
 let served=file,allowedRoot=publicRoot,info;
 try{info=await stat(served)}catch(e){if(!requested.startsWith('/assets/'))throw e;served=resolve(uploads,requested.slice(8));allowedRoot=uploads;info=await stat(served)}
-if(!info.isFile()||!(await realpath(served)).startsWith(allowedRoot+'/'))return send(res,404,{error:'Halaman tidak ditemui'});
+if(!info.isFile()||!(await realpath(served)).startsWith(allowedRoot+'/'))return notFound(res,requested);
 const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8','.xml':'application/xml; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.pdf':'application/pdf'}[extname(served)]||'application/octet-stream';
 if(programmeRoute||requested==='/index.html')res.setHeader('Content-Security-Policy',metaContentSecurityPolicy);
 const privatePage=requested==='/admin.html',etag='"'+info.size.toString(16)+'-'+Math.trunc(info.mtimeMs).toString(16)+'"';
@@ -253,7 +255,7 @@ if(range===false){res.writeHead(416,{'Content-Range':`bytes */${info.size}`});re
 if(range){res.setHeader('Content-Range',`bytes ${range.start}-${range.end}/${info.size}`);res.setHeader('Content-Length',range.end-range.start+1)}else res.setHeader('Content-Length',info.size);
 res.writeHead(range?206:200);if(req.method==='HEAD')return res.end();
 const stream=createReadStream(served,range||{});stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);
-}catch{return send(res,404,{error:'Halaman tidak ditemui'})}
+}catch{return notFound(res,requested)}
 }catch(e){send(res,e.status===413?413:400,{error:e.status===413?'Permintaan terlalu besar.':'Permintaan tidak dapat diproses.'})}};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
