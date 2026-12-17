@@ -197,10 +197,11 @@
 
 .tvet-site .campus-image{display:block;order:1;width:100%;padding:0;border:0;border-radius:10px;background:transparent;cursor:zoom-in}
 .tvet-site .campus-image:focus-visible{outline:3px solid var(--gold,#cb8920);outline-offset:4px}
-.tvet-site #image-dialog{box-sizing:border-box;width:fit-content;max-width:94vw;max-height:94dvh;padding:48px 12px 12px;border:0;border-radius:14px;background:#fff;overflow:auto}
+.tvet-site #image-dialog{box-sizing:border-box;width:fit-content;max-width:94vw;max-height:94dvh;margin:auto;padding:48px 12px 12px;border:0;border-radius:14px;background:#fff;overflow:auto}
 .tvet-site #image-dialog::backdrop{background:#180807d9}
 .tvet-site #expanded-image{display:block;width:auto;height:auto;max-width:calc(94vw - 24px);max-height:calc(94dvh - 72px);object-fit:contain}
-.tvet-site #image-dialog .close{position:absolute;top:4px;right:6px;width:40px;height:40px;z-index:1}
+.tvet-site #image-dialog .close{position:absolute;top:8px;right:8px;width:40px;height:40px;z-index:1;border-radius:50%;background:#f6ede0;color:#4a0a08;font-size:26px;line-height:1;box-shadow:0 2px 8px #32191722}
+.tvet-site #image-dialog .close:focus-visible{outline-offset:-4px}
 
 .programme-dropdown{position:relative;margin-top:6px}
 .programme-dropdown select[hidden]{display:none}
