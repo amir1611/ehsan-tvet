@@ -297,7 +297,6 @@
 .tvet-site .footer-social a:hover,.tvet-site .footer-social a:focus-visible{background:#4a0a08;border-color:#4a0a08;color:#fff}
 .tvet-site .footer-social a[hidden]{display:none}
 .tvet-site .footer-social .ui-icon{width:18px;height:18px;margin:0}
-.tvet-site .footer-social .social-glyph{font-size:19px;font-weight:700;line-height:1;font-family:Manrope,sans-serif}
 
 /* Phones and tablets: compact footer. Row 1 = logo (left) + social icons (right); below it, tagline, accreditation and copyright as one tight text block. */
 @media(max-width:1099px){

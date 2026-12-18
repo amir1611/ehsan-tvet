@@ -93,4 +93,9 @@
   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+</symbol><symbol id="threads" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="4" />
+  <path d="M16 12v1a2 2 0 0 0 4 0v-1a8 8 0 1 0-3.5 6.6" />
+</symbol><symbol id="tiktok" viewBox="0 0 24 24">
+  <path d="M9 18.5a3 3 0 1 0 3-3V3c.5 2.6 2.1 4.2 4.5 4.6" />
 </symbol></defs></svg>
