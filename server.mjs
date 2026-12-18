@@ -86,7 +86,8 @@ const apiRoutes = new Map([
   ['/api/users/:id', {PATCH:'users', DELETE:'users'}],
   ['/api/audit', {GET:'audit'}],
 ]);
-const configuredOrigin = process.env.PUBLIC_ORIGIN ? new URL(process.env.PUBLIC_ORIGIN).origin : null;
+// PUBLIC_ORIGIN may hold one origin or several, comma separated (for example while moving to a new domain).
+const configuredOrigins = (process.env.PUBLIC_ORIGIN || '').split(',').map(v => v.trim()).filter(Boolean).map(v => new URL(v).origin);
 function authorizeApi(req,res,path,me) {
   const member = /^([/]api[/](?:users|enquiries))[/][a-f0-9]{16}$/.exec(path);
   const methods = !path.includes(':') && apiRoutes.get(member ? member[1] + '/:id' : path);
@@ -101,9 +102,9 @@ function authorizeApi(req,res,path,me) {
   }
   if (req.method !== 'GET') {
     const scheme = process.env.NODE_ENV === 'production' ? 'https' : 'http';
-    const origin = configuredOrigin || scheme + '://' + req.headers.host;
+    const allowedOrigins = configuredOrigins.length ? configuredOrigins : [scheme + '://' + req.headers.host];
     if (req.headers['sec-fetch-site'] === 'cross-site' ||
-        (req.headers.origin !== undefined && req.headers.origin !== origin)) {
+        (req.headers.origin !== undefined && !allowedOrigins.includes(req.headers.origin))) {
       return send(res,403,{error:'Origin tidak dibenarkan'});
     }
     const type = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
