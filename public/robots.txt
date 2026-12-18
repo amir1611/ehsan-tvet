@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://ehsan-tvet.vercel.app/sitemap.xml
+Sitemap: https://ehsantvet.edu.my/sitemap.xml

@@ -202,6 +202,8 @@
 .tvet-site #expanded-image{display:block;width:auto;height:auto;max-width:calc(94vw - 24px);max-height:calc(94dvh - 72px);object-fit:contain}
 .tvet-site #image-dialog .close{position:absolute;top:8px;right:8px;width:40px;height:40px;z-index:1;border-radius:50%;background:#f6ede0;color:#4a0a08;font-size:26px;line-height:1;box-shadow:0 2px 8px #32191722}
 .tvet-site #image-dialog .close:focus-visible{outline-offset:-4px}
+.tvet-site #course-dialog .close{position:absolute;top:10px;right:10px;width:40px;height:40px;z-index:1;border-radius:50%;background:#f6ede0;color:#4a0a08;font-size:26px;line-height:1;box-shadow:0 2px 8px #32191722}
+.tvet-site #course-dialog .close:focus-visible{outline-offset:-4px}
 
 .programme-dropdown{position:relative;margin-top:6px}
 .programme-dropdown select[hidden]{display:none}
@@ -295,6 +297,7 @@
 .tvet-site .footer-social a:hover,.tvet-site .footer-social a:focus-visible{background:#4a0a08;border-color:#4a0a08;color:#fff}
 .tvet-site .footer-social a[hidden]{display:none}
 .tvet-site .footer-social .ui-icon{width:18px;height:18px;margin:0}
+.tvet-site .footer-social .social-glyph{font-size:19px;font-weight:700;line-height:1;font-family:Manrope,sans-serif}
 
 /* Phones and tablets: compact footer. Row 1 = logo (left) + social icons (right); below it, tagline, accreditation and copyright as one tight text block. */
 @media(max-width:1099px){

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const read = name => readFile(new URL('../public/' + name, import.meta.url), 'utf8');
-const base = 'https://ehsan-tvet.vercel.app';
+const base = 'https://ehsantvet.edu.my';
 const catalogue = JSON.parse(await read('content.json'));
 const pages = ['/', '/banding-program', ...catalogue.courses.map(course => '/program/' + course.id)];
 
