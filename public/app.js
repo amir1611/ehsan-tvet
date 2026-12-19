@@ -1,16 +1,24 @@
-import {trackLead} from './meta-tracking.js';
-import {enhanceProgrammeDropdown} from './programme-dropdown.js';
+import {trackLead} from './meta-tracking.js?v=b139e678';
+import {enhanceProgrammeDropdown} from './programme-dropdown.js?v=4049ae02';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let content;const L=(k,d)=>{const v=content?.site&&k.split('.').reduce((x,p)=>x?.[p],content.site);return typeof v==='string'&&v?v:d};
-function render(filter='Semua'){if(!content)return;const courses=content.courses.filter(c=>filter==='Semua'||c.category===filter);$('#courses').innerHTML=courses.map((c,index)=>`<article class="course-card" style="--card-index:${index}"><span class="course-number" aria-hidden="true">0${index+1}</span><div class="course-image"><img src="${c.image?'/assets/'+encodeURIComponent(c.image):'/assets/favicon.svg'}" alt="${esc(c.title)}" loading="lazy" decoding="async" width="1254" height="1254"><span>${esc(c.level)}</span></div><div class="course-body"><div class="course-labels"><div class="course-code">${esc(c.code)}</div><span class="course-category">${esc(c.category)}</span></div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="course-bottom"><strong>${esc(c.fee)}</strong><button data-course="${esc(c.id)}" aria-label="Lihat ${esc(c.title)}"><span>${esc(L('programs.cardLink','Lihat program'))}</span> ↗</button></div></div></article>`).join('');$('#courses').querySelectorAll('[data-course]').forEach(b=>b.addEventListener('click',()=>showCourse(b.dataset.course)))}
+// WebP variants of each original image name (public/assets/opt/manifest.json, inlined by npm run build). Names without variants (new CMS uploads) use the original.
+const variants=JSON.parse(document.getElementById('image-variants')?.textContent||'{}'),cardSizes='(min-width:1100px) calc(43vw - 14px), (min-width:600px) calc(50vw - 54px), calc(100vw - 50px)',variantOf=name=>Object.hasOwn(variants,name)?variants[name]:null;
+const cardImage=name=>{const v=name&&variantOf(name);return `src="${name?'/assets/'+encodeURIComponent(name):'/assets/favicon.svg'}"`+(v?` srcset="${esc(v.srcset)}" sizes="${cardSizes}"`:'')};
+// Only attributes that change are written, so an image that is already showing is not fetched again.
+function setImage(el,name){const v=variantOf(name),src='/assets/'+encodeURIComponent(name);if(v){if(el.getAttribute('srcset')!==v.srcset)el.srcset=v.srcset}else if(el.hasAttribute('srcset'))el.removeAttribute('srcset');if(el.getAttribute('src')!==src)el.src=src}
+// The Instagram feed script (Elfsight) is the heaviest thing on the page: load it once, when the feed is about a screen away.
+const feed=document.querySelector('[class*="elfsight-app-"]');if(feed){const loadFeed=()=>{if(!document.querySelector('script[src="https://elfsightcdn.com/platform.js"]'))document.head.append(Object.assign(document.createElement('script'),{src:'https://elfsightcdn.com/platform.js',async:true}))};if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();loadFeed()}},{rootMargin:'100% 0px'});io.observe(feed)}else loadFeed()}
+function render(filter='Semua'){if(!content)return;const courses=content.courses.filter(c=>filter==='Semua'||c.category===filter);$('#courses').innerHTML=courses.map((c,index)=>`<article class="course-card" style="--card-index:${index}"><span class="course-number" aria-hidden="true">0${index+1}</span><div class="course-image"><img ${cardImage(c.image)} alt="${esc(c.title)}" loading="lazy" decoding="async" width="1254" height="1254"><span>${esc(c.level)}</span></div><div class="course-body"><div class="course-labels"><div class="course-code">${esc(c.code)}</div><span class="course-category">${esc(c.category)}</span></div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="course-bottom"><strong>${esc(c.fee)}</strong><button data-course="${esc(c.id)}" aria-label="Lihat ${esc(c.title)}"><span>${esc(L('programs.cardLink','Lihat program'))}</span> ↗</button></div></div></article>`).join('');$('#courses').querySelectorAll('[data-course]').forEach(b=>b.addEventListener('click',()=>showCourse(b.dataset.course)))}
 function showCourse(id){const c=content.courses.find(c=>c.id===id);$('#course-detail').innerHTML=`<div class="eyebrow">${esc(c.level)} · ${esc(c.code)}</div><h2 id="detail-title">${esc(c.title)}</h2><p>${esc(c.description)}</p><div class="detail-facts"><div><small>${esc(L('programs.detailFee','Yuran'))}</small>${esc(c.fee)}</div><div><small>${esc(L('programs.detailDuration','Tempoh'))}</small>${esc(c.duration)}</div></div><h3>${esc(L('programs.detailRequirements','Syarat kelayakan'))}</h3><p>${esc(c.requirements)}</p><button class="button lime" id="choose-course">${esc(L('programs.detailCta','Saya Berminat ↗'))}</button>`;$('#course-dialog').showModal();$('#choose-course').onclick=()=>{const select=$('#course-select');select.value=c.title;select.dispatchEvent(new Event('change',{bubbles:true}));$('#course-dialog').close();requestAnimationFrame(()=>{(select.parentElement.querySelector('.programme-dropdown-trigger')||select).focus({preventScroll:true});select.parentElement.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'})})}}
 const preview=new URLSearchParams(location.search).has('preview')&&parent!==window,get=(o,p)=>p.split('.').reduce((x,k)=>x?.[k],o),fill=(v,c)=>String(v??'').replaceAll('{address}',c.address);
 let staticHosting=false;
-function heading(el,v){const lines=String(v).split('\n'),from=Number(el.dataset.from??1),tag=el.dataset.accent||'span',plain=lines.slice(0,from),acc=lines.slice(from);el.innerHTML=plain.map(esc).join('<br>')+(acc.length?(plain.length?el.dataset.inline!==undefined?' ':'<br>':'')+`<${tag}>${acc.map(esc).join('<br>')}</${tag}>`:'')}
-function apply(c){content=c;document.querySelectorAll('[data-t]').forEach(el=>el.textContent=fill(get(c,el.dataset.t),c));
+function heading(el,v){const lines=String(v).split('\n'),from=Number(el.dataset.from??1),tag=el.dataset.accent||'span',plain=lines.slice(0,from),acc=lines.slice(from);const html=plain.map(esc).join('<br>')+(acc.length?(plain.length?el.dataset.inline!==undefined?' ':'<br>':'')+`<${tag}>${acc.map(esc).join('<br>')}</${tag}>`:'');if(el.innerHTML!==html)el.innerHTML=html}
+function apply(c){content=c;// Text already in the page is left alone, so the first paint stays the final one (no re-render, no layout shift).
+document.querySelectorAll('[data-t]').forEach(el=>{const v=fill(get(c,el.dataset.t),c);if(el.textContent!==v)el.textContent=v});
 document.querySelectorAll('[data-tn]').forEach(el=>{const node=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());const v=fill(get(c,el.dataset.tn),c);if(node)node.textContent=' '+v+' ';else el.prepend(v+' ')});
-document.querySelectorAll('[data-lines]').forEach(el=>{el.innerHTML=fill(get(c,el.dataset.lines),c).split('\n').map(esc).join('<br>')});
+document.querySelectorAll('[data-lines]').forEach(el=>{const html=fill(get(c,el.dataset.lines),c).split('\n').map(esc).join('<br>');if(el.innerHTML!==html)el.innerHTML=html});
 document.querySelectorAll('[data-h]').forEach(el=>heading(el,get(c,el.dataset.h)));
-document.querySelectorAll('[data-img]').forEach(el=>{const v=get(c,el.dataset.img);if(v)el.src='/assets/'+encodeURIComponent(v)});
+document.querySelectorAll('[data-img]').forEach(el=>{const v=get(c,el.dataset.img);if(v)setImage(el,v)});
 document.querySelectorAll('[data-alt]').forEach(el=>{const v=get(c,el.dataset.alt);if(v)el.alt=v});
 document.querySelectorAll('[data-ph]').forEach(el=>{const v=get(c,el.dataset.ph);if(typeof v==='string')el.placeholder=v});document.querySelectorAll('[data-href]').forEach(el=>{const v=get(c,el.dataset.href);if(typeof v!=='string')return;const ok=/^https:\/\//.test(v.trim());el.hidden=!ok;if(ok)el.href=v.trim()});
 document.querySelectorAll('[data-video]').forEach(el=>{const v=get(c,el.dataset.video),src=v&&'/assets/'+encodeURIComponent(v);if(src&&el.getAttribute('src')!==src)el.src=src});
@@ -29,7 +37,12 @@ document.querySelectorAll('.campus-image').forEach(button => {
   button.addEventListener('click', () => {
     const source = button.querySelector('img');
     const expanded = $('#expanded-image');
-    expanded.src = source.currentSrc || source.src;
+    // The biggest WebP variant, laid out at the original's width as before; never the small card variant.
+    const v = variantOf(decodeURIComponent(source.getAttribute('src').split('/').pop()));
+    const width = v?.srcset.split(',').map(s => s.trim().split(/\s+/)).find(([url]) => url === v.largest)?.[1];
+    if (width) { expanded.sizes = v.width + 'px'; expanded.srcset = v.largest + ' ' + width; }
+    else { expanded.removeAttribute('srcset'); expanded.removeAttribute('sizes'); }
+    expanded.src = v ? v.largest : source.src;
     expanded.alt = source.alt;
     imageDialog.showModal();
   });
