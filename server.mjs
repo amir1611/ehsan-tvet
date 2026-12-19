@@ -241,14 +241,18 @@ if(programmeRoute&&path.endsWith('.html')){
   return res.end();
 }
 const requested=programmeRoute?path+'.html':path==='/admin'||path==='/admin/'?'/admin.html':path==='/'?'/index.html':decodeURIComponent(path);const file=resolve(publicRoot,'.'+requested);if(!file.startsWith(publicRoot+'/'))return send(res,403,{error:'Dilarang'});
+// Dot-files (.htaccess, .env, .DS_Store) are never served; only /.well-known/ stays reachable.
+if(/\/\.(?!well-known\/)/.test(requested))return notFound(res,requested);
 try{
 let served=file,allowedRoot=publicRoot,info;
-try{info=await stat(served)}catch(e){if(!requested.startsWith('/assets/'))throw e;served=resolve(uploads,requested.slice(8));allowedRoot=uploads;info=await stat(served)}
+try{info=await stat(served)}catch(e){if(!requested.startsWith('/assets/'))throw e;served=resolve(uploads,requested.slice(8));allowedRoot=await realpath(uploads);info=await stat(served)}
 if(!info.isFile()||!(await realpath(served)).startsWith(allowedRoot+'/'))return notFound(res,requested);
-const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8','.xml':'application/xml; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.pdf':'application/pdf'}[extname(served)]||'application/octet-stream';
+const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8','.xml':'application/xml; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.pdf':'application/pdf','.avif':'image/avif','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff'}[extname(served)]||'application/octet-stream';
 if(programmeRoute||requested==='/index.html')res.setHeader('Content-Security-Policy',metaContentSecurityPolicy);
+// Hashed media/fonts and ?v=<hash> CSS/JS never change under the same URL; everything else (HTML, originals replaced in place) revalidates.
+const immutable=/^\/assets\/(?:opt|fonts)\/[^/]+\.(?:webp|avif|jpe?g|png|woff2?)$/.test(requested)||(/\.(?:css|js)$/.test(requested)&&!!url.searchParams.get('v'));
 const privatePage=requested==='/admin.html',etag='"'+info.size.toString(16)+'-'+Math.trunc(info.mtimeMs).toString(16)+'"';
-res.setHeader('Content-Type',type);res.setHeader('Cache-Control',privatePage?'no-store':'public, max-age=0, must-revalidate');
+res.setHeader('Content-Type',type);res.setHeader('Cache-Control',privatePage?'no-store':immutable?'public, max-age=31536000, immutable':'public, max-age=0, must-revalidate');
 if(privatePage)res.setHeader('X-Robots-Tag','noindex, nofollow');else{res.setHeader('ETag',etag);if(req.headers['if-none-match']===etag){res.writeHead(304);return res.end()}}
 res.setHeader('Accept-Ranges','bytes');
 const range=byteRange(req.headers.range,info.size);

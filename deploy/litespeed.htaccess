@@ -1,0 +1,49 @@
+# Static-file rules for LiteSpeed/Apache. Paste them into the .htaccess of the site's document root.
+# This file is kept outside public/ so that no deploy or upload can replace the live .htaccess.
+# Nothing here rewrites or proxies, so HTML pages and /api/* reach the Node app as before.
+# Every rule sits inside <IfModule>: a host without a module skips it instead of failing.
+# cPanel: if the document root's .htaccess has a "CLOUDLINUX PASSENGER CONFIGURATION" block,
+# keep that block at the top and add these rules below it (see README, Performance).
+
+# File types for optimised images, self-hosted fonts and the video.
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType font/woff2 .woff2
+  AddType video/mp4 .mp4
+</IfModule>
+
+# Compress text (LiteSpeed already does this on its own; this covers plain Apache).
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml text/xml text/plain text/markdown image/svg+xml
+  </IfModule>
+</IfModule>
+
+# /assets/opt/<name>-<width>-<hash8>.webp and /assets/fonts/*.woff2 never change under the same
+# name, so browsers may keep them for a year. FilesMatch sees file names only, and these name
+# patterns are used only in those two folders. Everything else keeps the host's default.
+<IfModule mod_expires.c>
+  <FilesMatch "(-[0-9]+-[0-9a-f]{8}\.(webp|avif)|\.woff2)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 1 year"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "(-[0-9]+-[0-9a-f]{8}\.(webp|avif)|\.woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# Never serve dot-files such as .htaccess or .env (/.well-known/... files have no leading dot).
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>

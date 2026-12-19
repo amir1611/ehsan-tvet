@@ -1,7 +1,7 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,mkdir,writeFile,readFile,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
@@ -103,4 +103,27 @@ assert.equal(stats.views,3);assert.equal(stats.visitors,1);assert.equal(stats.to
 assert.deepEqual(stats.pages,[{key:'/',count:2},{key:'/program/satu-fasa',count:1}]);
 assert.deepEqual(stats.sources,[{key:'(direct)',count:2},{key:'google.com',count:1}]);
 assert.deepEqual(stats.devices,[{key:'desktop',count:2},{key:'mobile',count:1}]);
+});
+
+test('static cache policy, font types and dot-files',async()=>{
+const year='public, max-age=31536000, immutable',revalidate='public, max-age=0, must-revalidate';
+const head=async path=>{const r=await fetch(base+path,{method:'HEAD'});return {status:r.status,type:r.headers.get('content-type'),cache:r.headers.get('cache-control')}};
+// Throwaway hashed files go in the temp data dir (/assets/* falls back to DATA_DIR/uploads), never in public/assets.
+const uploads=join(dir,'uploads');await mkdir(join(uploads,'opt'),{recursive:true});await mkdir(join(uploads,'fonts'),{recursive:true});
+await writeFile(join(uploads,'opt','fixture-480-0123abcd.webp'),'RIFF\0\0\0\0WEBP');await writeFile(join(uploads,'opt','fixture.json'),'{}');await writeFile(join(uploads,'fonts','fixture-v1.woff2'),'wOF2');await writeFile(join(uploads,'.fixture'),'secret');
+assert.deepEqual(await head('/assets/opt/fixture-480-0123abcd.webp'),{status:200,type:'image/webp',cache:year});
+assert.deepEqual(await head('/assets/fonts/fixture-v1.woff2'),{status:200,type:'font/woff2',cache:year});
+assert.equal((await head('/assets/opt/fixture.json')).cache,revalidate);
+// Real optimised assets, once the media and font steps have produced them.
+const fonts=(await readdir(new URL('../public/assets/fonts/',import.meta.url)).catch(()=>[])).filter(f=>f.endsWith('.woff2'));
+for(const f of fonts)assert.deepEqual(await head('/assets/fonts/'+f),{status:200,type:'font/woff2',cache:year},f);
+const manifest=await readFile(new URL('../public/assets/opt/manifest.json',import.meta.url),'utf8').then(JSON.parse,()=>null);
+if(manifest){assert.equal((await head('/assets/opt/manifest.json')).cache,revalidate);for(const v of Object.values(manifest))assert.deepEqual(await head(v.largest),{status:200,type:'image/webp',cache:year},v.largest)}
+for(const path of ['/style.css?v=0123abcd','/app.js?v=0123abcd'])assert.equal((await head(path)).cache,year,path);
+for(const path of ['/','/?v=1','/program/satu-fasa','/style.css','/style.css?v=','/app.js','/content.json?v=1','/assets/logo-ehsan-tvet.png','/assets/video.mp4'])assert.equal((await head(path)).cache,revalidate,path);
+assert.equal((await head('/admin')).cache,'no-store');
+for(const path of ['/.htaccess','/%2ehtaccess','/assets/..%2f.htaccess','/.env','/assets/.fixture','/.git/config']){
+  const res=await fetch(base+path);assert.equal(res.status,404,path);assert.doesNotMatch(await res.text(),/IfModule|secret/,path);
+}
+for(const path of ['/','/admin','/program/satu-fasa','/style.css'])assert.doesNotMatch((await fetch(base+path,{method:'HEAD'})).headers.get('content-security-policy'),/fonts\.(?:googleapis|gstatic)\.com/,path);
 });

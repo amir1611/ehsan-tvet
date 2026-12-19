@@ -57,7 +57,8 @@ export function rateLimiter({windowMs=900000,maxKeys=10000,now=Date.now}={}) {
     bucket.count++;return true;
   };
 }
-export const contentSecurityPolicy="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+// Fonts are self-hosted in /assets/fonts/, so no font CDN is allowed.
+export const contentSecurityPolicy="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
 // Public pages also allow Meta Pixel and the Elfsight Instagram feed (homepage, below the campus section).
 const ELFSIGHT='https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com';
